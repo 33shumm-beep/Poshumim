@@ -1,198 +1,543 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex">
-<title>Партнёр КС и ТС</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Мои клиенты — Капиталстрой</title>
 <style>
-  :root{
-    --bg:#f3f3f4; --card:#fff; --text:#1d1f23; --muted:#6b6f78; --line:#e2e3e6;
-    --accent:#c8102e; --accent-text:#fff; --chip:#eeeff1; --head:#26282d; --ok:#1f7a4d; --err:#b42318;
+  :root {
+    --bg: #141619;
+    --bg2: #1c1f24;
+    --card: #22262c;
+    --card2: #282d34;
+    --line: #333a43;
+    --text: #e8eaed;
+    --muted: #9aa3ad;
+    --red: #e63329;
+    --red-dark: #b9251d;
+    --green: #35c759;
+    --amber: #f0a13a;
+    --radius: 14px;
   }
-  @media (prefers-color-scheme: dark){
-    :root{ --bg:#121316; --card:#1c1e22; --text:#eef0f3; --muted:#9aa1ac; --line:#2d3037;
-      --accent:#e0283f; --chip:#262930; --head:#0c0d0f; --ok:#3fb27f; --err:#f97066; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.45;
+    min-height: 100vh;
   }
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--text);
-    font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;}
-  header{background:var(--head);color:#fff;padding:18px 16px 14px}
-  header .wrap{max-width:480px;margin:0 auto}
-  header b{display:block;font-size:20px}
-  header span{font-size:14px;opacity:.75}
-  header i{display:inline-block;width:28px;height:4px;background:var(--accent);margin-bottom:10px;border-radius:2px}
-  main{max-width:480px;margin:0 auto;padding:12px 16px calc(24px + env(safe-area-inset-bottom));}
-  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 12px}
-  .tabs button{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:11px;font-size:15px}
-  .tabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
-  .label{font-size:13px;color:var(--muted);margin:10px 0 6px}
-  .label:first-child{margin-top:0}
-  .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-  .chips button{border:1px solid var(--line);background:var(--chip);color:var(--text);border-radius:10px;padding:10px 4px;font-size:14px}
-  .chips.man{grid-template-columns:1fr 1fr}
-  .chips small{display:block;font-size:11px;opacity:.7;font-weight:400}
-  .chips button[aria-pressed="true"]{background:var(--head);border-color:var(--head);color:#fff;font-weight:600}
-  input,textarea{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;
-    background:var(--card);color:var(--text);font-family:inherit}
-  textarea{min-height:70px;resize:vertical}
-  .check{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:14px}
-  .check input{width:22px;height:22px;flex:none;margin:0}
-  .main-btn{width:100%;padding:15px;border:0;border-radius:12px;background:var(--accent);color:#fff;font-size:17px;font-weight:600;margin-top:4px}
-  .main-btn:disabled{opacity:.5}
-  .err{color:var(--err);margin:10px 0 0;font-size:15px}
-  .okbox{border-left:4px solid var(--ok)}
-  .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
-  .sum div{background:var(--chip);border-radius:10px;padding:10px 4px}
-  .sum b{display:block;font-size:18px}
-  .sum span{font-size:12px;color:var(--muted)}
-  .kl{border-top:1px solid var(--line);padding:10px 0}
-  .kl:first-child{border-top:0;padding-top:0}
-  .kl .top{display:flex;justify-content:space-between;gap:8px}
-  .kl .name{font-weight:600}
-  .kl .date{font-size:13px;color:var(--muted)}
-  .etap{display:inline-block;margin-top:6px;margin-right:6px;font-size:13px;padding:3px 8px;border-radius:999px;background:var(--chip)}
-  .etap.good{background:var(--ok);color:#fff}
-  .etap.bad{background:var(--line);color:var(--muted)}
-  .money{font-size:14px;margin-top:6px;color:var(--muted)}
-  .money b{color:var(--text)}
-  .hint{font-size:13px;color:var(--muted);margin-top:8px}
-  .contacts{font-size:14px;color:var(--muted);text-align:center;margin-top:16px}
-  .contacts a{color:var(--text)}
-  [hidden]{display:none!important}
+  .wrap { max-width: 640px; margin: 0 auto; padding: 16px 16px 96px; }
+
+  /* Шапка */
+  header { padding: 20px 0 8px; }
+  .brand { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .brand b { color: var(--red); font-weight: 700; }
+  h1 { font-size: 26px; font-weight: 700; margin: 6px 0 2px; }
+  .who { color: var(--muted); font-size: 15px; }
+  .sync { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+  .sync.ok::before { content: "●"; color: var(--green); margin-right: 6px; font-size: 10px; }
+
+  .banner {
+    background: rgba(240,161,58,.12); border: 1px solid rgba(240,161,58,.4);
+    color: var(--amber); border-radius: var(--radius); padding: 10px 14px;
+    font-size: 13.5px; margin: 14px 0;
+  }
+
+  /* Итоги */
+  .totals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0 22px; }
+  .total {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 12px 10px; text-align: center;
+  }
+  .total .n { font-size: 20px; font-weight: 700; }
+  .total .n.red { color: var(--red); }
+  .total .l { font-size: 11.5px; color: var(--muted); margin-top: 3px; text-transform: uppercase; letter-spacing: .05em; }
+
+  /* Карточки клиентов */
+  .client {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 14px 16px; margin-bottom: 12px;
+  }
+  .client .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .client .name { font-size: 17px; font-weight: 600; }
+  .badge {
+    flex: none; font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 20px;
+    background: rgba(230,51,41,.15); color: var(--red); border: 1px solid rgba(230,51,41,.4);
+  }
+  .badge.ts { background: rgba(90,140,250,.14); color: #7da7f5; border-color: rgba(90,140,250,.4); }
+  .client .date { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+  .client .stage { font-size: 14px; margin-top: 10px; }
+  .client .stage.fail { color: var(--red); }
+  .client .stage .sub { color: var(--muted); font-size: 12.5px; }
+  .steps { display: flex; gap: 4px; margin-top: 8px; }
+  .steps i { flex: 1; height: 4px; border-radius: 2px; background: var(--line); }
+  .steps i.done { background: var(--red); }
+  .steps i.now { background: var(--red); box-shadow: 0 0 8px rgba(230,51,41,.7); }
+  .steps.fail i.done { background: var(--line); }
+  .reward { margin-top: 10px; font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+  .reward .plus { color: var(--green); font-weight: 600; }
+  .reward .paid { color: var(--muted); }
+
+  /* Пустое состояние */
+  .empty {
+    text-align: center; padding: 40px 20px; background: var(--card);
+    border: 1px dashed var(--line); border-radius: var(--radius); color: var(--muted);
+  }
+
+  /* Кнопки */
+  .btn {
+    display: block; width: 100%; border: 0; border-radius: var(--radius);
+    background: var(--red); color: #fff; font-size: 17px; font-weight: 700;
+    padding: 15px; cursor: pointer; text-align: center;
+    position: fixed; left: 16px; right: 16px; bottom: 16px; max-width: 608px; margin: 0 auto;
+    box-shadow: 0 8px 24px rgba(230,51,41,.35); z-index: 5;
+  }
+  .btn:active { background: var(--red-dark); }
+  .btn.ghost { position: static; background: var(--card2); color: var(--text); box-shadow: none; font-size: 15px; font-weight: 600; }
+  .btn.ghost:active { background: var(--line); }
+
+  /* Форма (экран поверх) */
+  .sheet {
+    display: none; position: fixed; inset: 0; z-index: 10; overflow-y: auto;
+    background: var(--bg); padding: 16px 16px 40px;
+  }
+  .sheet.open { display: block; }
+  .sheet .in { max-width: 640px; margin: 0 auto; }
+  .sheet h2 { font-size: 22px; margin: 8px 0 4px; }
+  .sheet .hint { color: var(--muted); font-size: 13.5px; margin-bottom: 18px; }
+  label.f { display: block; margin-bottom: 14px; font-size: 13px; color: var(--muted); }
+  label.f span { display: block; margin-bottom: 6px; }
+  input[type=text], input[type=tel], textarea, select {
+    width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    color: var(--text); font-size: 16px; padding: 12px 14px; outline: none; font-family: inherit;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--red); }
+  textarea { min-height: 74px; resize: vertical; }
+
+  .mgr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mgr input { display: none; }
+  .mgr .opt {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; font-size: 14.5px; cursor: pointer;
+  }
+  .mgr .opt small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+  .mgr input:checked + .opt { border-color: var(--red); background: rgba(230,51,41,.1); }
+
+  .agree { display: flex; gap: 10px; align-items: flex-start; margin: 6px 0 18px; font-size: 13.5px; color: var(--muted); }
+  .agree input { width: 20px; height: 20px; flex: none; accent-color: var(--red); margin-top: 1px; }
+
+  .err { color: var(--red); font-size: 14px; margin: 10px 0; min-height: 18px; }
+  .done-box { text-align: center; padding: 60px 20px; }
+  .done-box .ok-ico { font-size: 52px; }
+  .done-box h2 { margin: 14px 0 8px; }
+  .done-box p { color: var(--muted); font-size: 15px; margin-bottom: 26px; }
+
+  /* Ошибка токена */
+  .fatal { text-align: center; padding: 90px 24px; }
+  .fatal h2 { margin-bottom: 10px; }
+  .fatal p { color: var(--muted); }
+  .fatal a { color: var(--red); }
+
+  /* Админка */
+  .admin table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 14px 0 26px; }
+  .admin th, .admin td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .admin th { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; }
+  .admin input[type=text], .admin input[type=tel], .admin input[type=number], .admin select { padding: 8px 10px; font-size: 14px; }
+  .admin .link { font-family: ui-monospace, monospace; font-size: 12px; word-break: break-all; color: var(--muted); }
+  .admin .copy { color: var(--red); cursor: pointer; font-size: 12.5px; white-space: nowrap; }
+  .admin h3 { margin: 22px 0 6px; font-size: 17px; }
+  .admin .rowform { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; margin-bottom: 14px; }
+  .admin .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .chk { display: flex; gap: 8px; align-items: center; font-size: 14px; margin: 6px 0; }
+  .chk input { width: 18px; height: 18px; accent-color: var(--red); }
+
+  .spin { text-align: center; color: var(--muted); padding: 60px 0; font-size: 14.5px; }
+  @media (min-width: 481px) {
+    h1 { font-size: 30px; }
+    .total .n { font-size: 23px; }
+  }
 </style>
 </head>
 <body>
-<header><div class="wrap"><i></i><b>Капиталстрой · Тихие стены</b><span id="kto">Партнёрская программа</span></div></header>
-<main>
-  <div class="card" id="net" hidden><p class="err" id="netText" style="margin:0"></p></div>
+<div class="wrap" id="app">
+  <div class="spin">Загружаем…</div>
+</div>
 
-  <div id="app" hidden>
-    <div class="tabs">
-      <button id="tab1" aria-pressed="true">Передать клиента</button>
-      <button id="tab2" aria-pressed="false">Мои клиенты</button>
+<!-- Форма «Передать клиента» -->
+<div class="sheet" id="sheet">
+  <div class="in">
+    <button class="btn ghost" id="sheet-close" type="button">← Назад к списку</button>
+    <div id="form-view">
+      <h2>Передать клиента</h2>
+      <p class="hint">Мы позвоним клиенту в ближайший рабочий день и сообщим вам о результате.</p>
+      <form id="form" novalidate>
+        <label class="f"><span>Кому передать</span>
+          <div class="mgr" id="mgr">
+            <label><input type="radio" name="menedzher" value="Панченко"><span class="opt">Панченко<small>ремонт «Капиталстрой»</small></span></label>
+            <label><input type="radio" name="menedzher" value="Протасов"><span class="opt">Протасов<small>ремонт «Капиталстрой»</small></span></label>
+            <label><input type="radio" name="menedzher" value="Васильев"><span class="opt">Васильев<small>ремонт «Капиталстрой»</small></span></label>
+            <label><input type="radio" name="menedzher" value="Кудинов"><span class="opt">Кудинов<small>«Тихие стены»</small></span></label>
+          </div>
+        </label>
+        <label class="f"><span>Имя клиента *</span>
+          <input type="text" name="imya" autocomplete="off" placeholder="Например, Андрей С." maxlength="80">
+        </label>
+        <label class="f"><span>Телефон клиента *</span>
+          <input type="tel" name="tel" inputmode="tel" autocomplete="off" placeholder="+7 (___) ___-__-__" maxlength="18">
+        </label>
+        <label class="f"><span>Что нужно клиенту (необязательно)</span>
+          <textarea name="chto" maxlength="500" placeholder="Например: ремонт в новостройке, 60 м², хочет начать в ноябре"></textarea>
+        </label>
+        <label class="f"><span>Район / объект (необязательно)</span>
+          <input type="text" name="rayon" autocomplete="off" maxlength="120" placeholder="Например, ЖК «Столичный»">
+        </label>
+        <label class="agree"><input type="checkbox" name="soglasie">
+          <span>Клиент знает, что мы позвоним, и не против *</span>
+        </label>
+        <div class="err" id="form-err"></div>
+        <button class="btn ghost" style="background:var(--red);color:#fff;font-size:17px;font-weight:700" type="submit" id="form-send">Передать клиента</button>
+      </form>
     </div>
-
-    <section id="forma">
-      <div class="card">
-        <div class="label">ФИО клиента</div>
-        <input id="imya" autocomplete="off" placeholder="Соколова Ирина Петровна">
-        <div class="label">Телефон клиента</div>
-        <input id="tel" inputmode="tel" autocomplete="off" placeholder="+7 900 000-00-00">
-        <div class="label">Кому передать</div>
-        <div class="chips man" id="napr">
-          <button data-v="Панченко" aria-pressed="false">Панченко<small>ремонт</small></button>
-          <button data-v="Протасов" aria-pressed="false">Протасов<small>ремонт</small></button>
-          <button data-v="Васильев" aria-pressed="false">Васильев<small>ремонт</small></button>
-          <button data-v="Кудинов" aria-pressed="false">Кудинов<small>Тихие стены</small></button>
-        </div>
-        <div class="label">Примечание (необязательно)</div>
-        <textarea id="chto" placeholder="Двушка в ЖК «Вернадский», ключи в ноябре"></textarea>
-        <label class="check"><input type="checkbox" id="soglasie">
-          <span>Клиент согласен, что ему позвонят из Капиталстроя или Тихих стен</span></label>
-        <p class="err" id="err" hidden></p>
-      </div>
-      <button class="main-btn" id="send">Передать клиента</button>
-      <div class="card okbox" id="ok" hidden style="margin-top:12px">
-        <b id="okText"></b>
-        <div class="hint">Статус клиента появится во вкладке «Мои клиенты».</div>
-      </div>
-    </section>
-
-    <section id="spisok" hidden>
-      <div class="card">
-        <div class="sum">
-          <div><b id="sKl">0</b><span>клиентов</span></div>
-          <div><b id="sNach">0 ₽</b><span>начислено</span></div>
-          <div><b id="sVypl">0 ₽</b><span>выплачено</span></div>
-        </div>
-      </div>
-      <div class="card" id="klienty"></div>
-      <div class="hint" id="upd"></div>
-    </section>
-
-    <div class="contacts">Вопросы: <a href="tel:+79606602200">8 960 660-22-00</a></div>
+    <div class="done-box" id="done-view" style="display:none">
+      <div class="ok-ico">✅</div>
+      <h2>Клиент передан</h2>
+      <p id="done-text"></p>
+      <button class="btn ghost" id="done-close" type="button">К списку клиентов</button>
+    </div>
   </div>
-</main>
+</div>
+
 <script>
-(function () {
-  var API = "https://dfcylgccovrzrlgfpfpw.supabase.co/functions/v1/partner";
-  var T = (location.hash.match(/t=([0-9a-f]{24})/) || [])[1] || "";
-  var $ = function (id) { return document.getElementById(id); };
-  var napr = "";
-  var rub = function (n) { return (Math.round(n) || 0).toLocaleString("ru-RU") + " ₽"; };
+"use strict";
+const API = "https://dfcylgccovrzrlgfpfpw.supabase.co/functions/v1/partner";
+const $ = (s, r) => (r || document).querySelector(s);
+const app = $("#app");
 
-  function zapros(body) {
-    body.t = T;
-    return fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
-      .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || "Ошибка"); return d; }); });
+const hash = location.hash || "";
+const TOKEN = (hash.match(/#t=([0-9a-f]{24})/) || [])[1] || null;
+const ADMIN = (hash.match(/#a=([0-9a-z]+)/) || [])[1] || null;
+
+const rub = (n) => (Math.round(Number(n) || 0)).toLocaleString("ru-RU") + " ₽";
+const dstr = (iso) => {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return d.toLocaleDateString("ru-RU", { day: "numeric", month: "long" });
+};
+const tmstr = (iso) => {
+  const d = new Date(iso);
+  return d.toLocaleDateString("ru-RU", { day: "numeric", month: "long" }) + ", " +
+         d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+};
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+async function call(body) {
+  const res = await fetch(API, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  return res.json().catch(() => ({ error: "Нет связи, попробуйте ещё раз" }));
+}
+
+/* ---------- Этапы ---------- */
+const STAGES_KS = ["Передан", "Связались", "Тёплый клиент", "Замер назначен", "Замер проведён", "Смета готова", "Договор подписан"];
+const STAGES_TS = ["Передан", "Связались", "Замер назначен", "Замер проведён", "Смета готова", "Договор подписан"];
+// Этапы вне основной шкалы (пауза/возвраты из amo) — показываем текстом, шкалу не трогаем.
+const SIDE = ["В работе", "Отложил ремонт", "Думает", "Отложил", "Передан представителю бренда"];
+
+function stepsHtml(etap, isTs) {
+  if (!etap) return "";
+  if (etap === "Не сложилось") {
+    return `<div class="stage fail">Не сложилось</div>`;
   }
-  function oshibka(t) { $("net").hidden = false; $("netText").textContent = t; }
+  const stages = isTs ? STAGES_TS : STAGES_KS;
+  let idx = stages.indexOf(etap);
+  let side = "";
+  if (idx === -1) { idx = 1; side = ` <span class="sub">(${esc(etap)})</span>`; }
+  const label = idx >= 0 && !side ? esc(stages[idx]) : esc(etap);
+  const bars = stages.map((_, i) =>
+    `<i class="${i < idx ? "done" : i === idx ? "now" : ""}"></i>`).join("");
+  return `<div class="stage">${label}${side}</div><div class="steps">${bars}</div>`;
+}
 
-  if (!T) { oshibka("Ссылка неполная. Попросите личную ссылку у менеджера: 8 960 660-22-00"); return; }
-  zapros({ action: "info" }).then(function (d) {
-    $("kto").textContent = d.imya + (d.kompaniya ? " · " + d.kompaniya : "");
-    $("app").hidden = false;
-    if (/moi/.test(location.hash)) vkladka(2);
-  }).catch(function (e) { oshibka(e.message); });
+/* ---------- Страница партнёра ---------- */
+let partnerData = null;
 
-  function vkladka(n) {
-    $("tab1").setAttribute("aria-pressed", n === 1); $("tab2").setAttribute("aria-pressed", n === 2);
-    $("forma").hidden = n !== 1; $("spisok").hidden = n !== 2;
-    if (n === 2) zagruzit();
+async function loadPartner() {
+  const [info, moi] = await Promise.all([
+    call({ t: TOKEN, action: "info" }),
+    call({ t: TOKEN, action: "moi" }),
+  ]);
+  if (info.error || moi.error) return renderFatal(info.error || moi.error);
+  partnerData = { ...moi, kompaniya: info.kompaniya };
+  renderPartner();
+}
+
+function renderFatal(msg) {
+  document.title = "Ссылка не работает";
+  app.innerHTML = `<div class="fatal">
+    <h2>Ссылка не работает</h2>
+    <p>${esc(msg || "Проверьте ссылку или позвоните нам:")}<br>
+    <a href="tel:+79606602200">8 960 660-22-00</a></p>
+  </div>`;
+}
+
+function renderPartner() {
+  const d = partnerData;
+  const kl = d.klienty || [];
+  const peredano = kl.length;
+  const nachisleno = kl.reduce((s, k) => s + (Number(k.nachisleno) || 0), 0);
+  const vyplacheno = kl.reduce((s, k) => s + (Number(k.vyplacheno) || 0), 0);
+
+  const lastSync = kl.map((k) => k.obnovleno).filter(Boolean).sort().pop();
+  const stale = lastSync && (Date.now() - new Date(lastSync).getTime() > 3 * 3600e3);
+
+  document.title = `Мои клиенты — ${d.imya}`;
+  let html = `
+  <header>
+    <div class="brand"><b>Капиталстрой</b> · Тихие стены</div>
+    <h1>Мои клиенты</h1>
+    <div class="who">${esc(d.imya)}${d.kompaniya ? ", " + esc(d.kompaniya) : ""}</div>
+    ${lastSync ? `<div class="sync ok">данные на ${tmstr(lastSync)}</div>` : ""}
+  </header>
+  ${stale ? `<div class="banner">Обновление задерживается — статусы могут быть неактуальны. Мы уже разбираемся.</div>` : ""}
+  <div class="totals">
+    <div class="total"><div class="n">${peredano}</div><div class="l">передано</div></div>
+    <div class="total"><div class="n red">${rub(nachisleno)}</div><div class="l">начислено</div></div>
+    <div class="total"><div class="n">${rub(vyplacheno)}</div><div class="l">выплачено</div></div>
+  </div>`;
+
+  if (!kl.length) {
+    html += `<div class="empty">
+      <p style="font-size:16px;color:var(--text);margin-bottom:6px">Пока нет переданных клиентов</p>
+      <p style="font-size:14px">Нажмите «Передать клиента» ниже — это займёт минуту.<br>
+      Мы позвоним клиенту и сообщим вам о результате.</p>
+    </div>`;
+  } else {
+    html += kl.map((k) => {
+      const isTs = k.napravlenie === "ТС";
+      const etap = isTs ? (k.etap_ts || k.etap_ks) : (k.etap_ks || k.etap_ts);
+      const n = Number(k.nachisleno) || 0, v = Number(k.vyplacheno) || 0;
+      let reward = "";
+      if (n > 0) {
+        reward = `<div class="reward">
+          <span class="plus">+${rub(n)} начислено</span>
+          ${v > 0 ? `<span class="paid">из них выплачено ${rub(v)}</span>` : `<span class="paid">выплата после подписания договора</span>`}
+        </div>`;
+      } else if (v > 0) {
+        reward = `<div class="reward"><span class="paid">выплачено ${rub(v)}</span></div>`;
+      }
+      return `<div class="client">
+        <div class="top">
+          <div class="name">${esc(k.imya)}</div>
+          <div class="badge ${isTs ? "ts" : ""}">${isTs ? "Тихие стены" : "Капиталстрой"}</div>
+        </div>
+        <div class="date">передан ${dstr(k.data)}${k.menedzher ? " · менеджер " + esc(k.menedzher) : ""}</div>
+        ${stepsHtml(etap, isTs)}
+        ${reward}
+      </div>`;
+    }).join("");
   }
-  $("tab1").onclick = function () { vkladka(1); };
-  $("tab2").onclick = function () { vkladka(2); };
 
-  [].forEach.call($("napr").children, function (b) {
-    b.onclick = function () {
-      napr = b.dataset.v;
-      [].forEach.call($("napr").children, function (x) { x.setAttribute("aria-pressed", x === b); });
+  html += `<button class="btn" id="open-form" type="button">Передать клиента</button>`;
+  app.innerHTML = html;
+  $("#open-form").onclick = openForm;
+}
+
+/* ---------- Форма ---------- */
+const sheet = $("#sheet");
+function openForm() {
+  sheet.classList.add("open");
+  $("#form-view").style.display = "";
+  $("#done-view").style.display = "none";
+  sheet.scrollTop = 0;
+}
+function closeForm() {
+  sheet.classList.remove("open");
+  $("#form").reset();
+  $("#form-err").textContent = "";
+}
+$("#sheet-close").onclick = closeForm;
+$("#done-close").onclick = () => { closeForm(); loadPartner(); };
+
+// Мягкая маска телефона +7 (___) ___-__-__
+const telInput = $("#form").tel;
+telInput.addEventListener("input", () => {
+  let d = telInput.value.replace(/\D/g, "");
+  if (d.startsWith("8")) d = "7" + d.slice(1);
+  if (d && !d.startsWith("7")) d = "7" + d;
+  d = d.slice(0, 11);
+  let out = "";
+  if (d.length > 0) out = "+7";
+  if (d.length > 1) out += " (" + d.slice(1, 4);
+  if (d.length >= 4) out += ")";
+  if (d.length > 4) out += " " + d.slice(4, 7);
+  if (d.length > 7) out += "-" + d.slice(7, 9);
+  if (d.length > 9) out += "-" + d.slice(9, 11);
+  telInput.value = out;
+});
+
+$("#form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = e.target, err = $("#form-err");
+  err.textContent = "";
+  const menedzher = f.menedzher.value;
+  const imya = f.imya.value.trim();
+  const tel = f.tel.value.trim();
+  if (!menedzher) { err.textContent = "Выберите, кому передать клиента"; return; }
+  if (!imya) { err.textContent = "Напишите имя клиента"; return; }
+  if (tel.replace(/\D/g, "").slice(-10).length !== 10) { err.textContent = "Проверьте телефон клиента"; return; }
+  if (!f.soglasie.checked) { err.textContent = "Отметьте, что клиент согласен на звонок"; return; }
+
+  const btn = $("#form-send");
+  btn.disabled = true; btn.textContent = "Отправляем…";
+  const r = await call({
+    t: TOKEN, action: "peredat", menedzher, imya, tel,
+    chto: f.chto.value.trim(), rayon: f.rayon.value.trim(), soglasie: true,
+  });
+  btn.disabled = false; btn.textContent = "Передать клиента";
+  if (r.error) { err.textContent = r.error; return; }
+  $("#done-text").textContent = r.soobshchenie || "Мы позвоним клиенту и сообщим вам о результате.";
+  $("#form-view").style.display = "none";
+  $("#done-view").style.display = "";
+  sheet.scrollTop = 0;
+});
+
+/* ---------- Админка (Max и Артём) ---------- */
+async function loadAdmin() {
+  const r = await call({ action: "admin_spisok", a: ADMIN });
+  if (r.error) return renderFatal(r.error);
+  renderAdmin(r);
+}
+
+function renderAdmin(d) {
+  document.title = "Партнёры — админка";
+  const base = location.origin + location.pathname;
+  // Сводка по партнёрам: сколько клиентов привёл каждый (без тестовых).
+  const stat = {};
+  for (const x of d.peredachi || []) {
+    if (x.test) continue;
+    const s = stat[x.partner_id] ??= { vsego: 0, ks: 0, ts: 0, nach: 0, vypl: 0 };
+    s.vsego++;
+    if (x.napravlenie === "КС") s.ks++; else if (x.napravlenie === "ТС") s.ts++; else { s.ks++; s.ts++; }
+    s.nach += Number(x.nachisleno) || 0;
+    s.vypl += Number(x.vyplacheno) || 0;
+  }
+  const rows = (d.partnery || []).map((p) => {
+    const s = stat[p.id] || { vsego: 0, ks: 0, ts: 0, nach: 0, vypl: 0 };
+    return `
+    <tr>
+      <td>#${p.id}<br><b>${esc(p.imya)}</b>${p.kompaniya ? "<br>" + esc(p.kompaniya) : ""}${p.test ? "<br>🧪 тест" : ""}</td>
+      <td>${esc(p.tip || "")}<br>${esc(p.vedet || "")}${p.aktiven ? "" : "<br>⛔ неактивен"}</td>
+      <td><b>${s.vsego}</b> (КС ${s.ks} / ТС ${s.ts})<br>
+        <span style="color:var(--green)">+${rub(s.nach)}</span> / выпл. ${rub(s.vypl)}</td>
+      <td class="link">${base}#t=${p.token}<br>
+        <span class="copy" data-link="${base}#t=${p.token}">копировать</span></td>
+    </tr>`;
+  }).join("");
+
+  const pr = (d.peredachi || []).map((x) => `
+    <div class="rowform" data-id="${x.id}">
+      <div style="font-size:14px;margin-bottom:8px">
+        <b>${esc(x.klient_imya)}</b> · ${esc(x.napravlenie)}${x.test ? " · 🧪" : ""}<br>
+        <span style="color:var(--muted);font-size:12.5px">${esc(x.klient_tel)} · ${dstr(x.created_at)} ·
+        КС: ${esc(x.etap_ks || "—")} / ТС: ${esc(x.etap_ts || "—")} · начислено ${rub(x.nachisleno)}</span>
+      </div>
+      <div class="grid2">
+        <label class="f"><span>Смета КС (работы), ₽</span><input type="number" name="summa_ks" value="${x.summa_ks ?? ""}"></label>
+        <label class="f"><span>Сумма ТС, ₽</span><input type="number" name="summa_ts" value="${x.summa_ts ?? ""}"></label>
+      </div>
+      <div class="grid2">
+        <label class="chk"><input type="checkbox" name="avans_ks" ${x.avans_ks ? "checked" : ""}> аванс КС получен</label>
+        <label class="chk"><input type="checkbox" name="avans_ts" ${x.avans_ts ? "checked" : ""}> аванс ТС получен</label>
+      </div>
+      <label class="f"><span>Выплачено партнёру, ₽</span><input type="number" name="vyplacheno" value="${x.vyplacheno ?? 0}"></label>
+      <label class="f"><span>Комментарий</span><input type="text" name="kommentariy" value="${esc(x.kommentariy || "")}"></label>
+      <div class="err"></div>
+      <button class="btn ghost save-pr" type="button">Сохранить</button>
+    </div>`).join("");
+
+  app.classList.add("admin");
+  app.innerHTML = `
+  <header>
+    <div class="brand"><b>Капиталстрой</b> · партнёрская программа</div>
+    <h1>Админка</h1>
+  </header>
+
+  <h3>Партнёры</h3>
+  <table><thead><tr><th>Партнёр</th><th>Тип / ведёт</th><th>Клиенты / деньги</th><th>Ссылка</th></tr></thead>
+  <tbody>${rows || `<tr><td colspan="4">пусто</td></tr>`}</tbody></table>
+
+  <h3>Добавить партнёра</h3>
+  <div class="rowform" id="add-partner">
+    <label class="f"><span>Имя / название *</span><input type="text" name="imya"></label>
+    <div class="grid2">
+      <label class="f"><span>Компания</span><input type="text" name="kompaniya"></label>
+      <label class="f"><span>Тип</span>
+        <select name="tip"><option>Застройщик</option><option>Агентство</option><option>Дизайнер</option><option>Смежник</option><option selected>Другое</option></select>
+      </label>
+    </div>
+    <div class="grid2">
+      <label class="f"><span>Ведёт</span>
+        <select name="vedet"><option selected>Артём</option><option>Max</option></select>
+      </label>
+      <label class="f"><span>Телефон</span><input type="tel" name="telefon"></label>
+    </div>
+    <label class="chk"><input type="checkbox" name="test"> тестовый партнёр (заявки не уходят менеджерам)</label>
+    <div class="err"></div>
+    <button class="btn ghost" id="add-partner-btn" type="button">Создать и получить ссылку</button>
+  </div>
+
+  <h3>Передачи (${(d.peredachi || []).length})</h3>
+  ${pr || "<p style='color:var(--muted)'>пока нет</p>"}
+  <div style="height:40px"></div>`;
+
+  app.querySelectorAll(".copy").forEach((el) => {
+    el.onclick = async () => {
+      try { await navigator.clipboard.writeText(el.dataset.link); el.textContent = "скопировано ✓"; }
+      catch { prompt("Скопируйте ссылку:", el.dataset.link); }
+      setTimeout(() => (el.textContent = "копировать"), 1500);
     };
   });
 
-  $("send").onclick = function () {
-    $("err").hidden = true; $("ok").hidden = true;
-    var btn = this; btn.disabled = true; btn.textContent = "Отправляю…";
-    zapros({ action: "peredat", menedzher: napr, imya: $("imya").value, tel: $("tel").value,
-      chto: $("chto").value, soglasie: $("soglasie").checked })
-      .then(function (d) {
-        $("okText").textContent = d.soobshchenie; $("ok").hidden = false;
-        ["imya", "tel", "chto"].forEach(function (id) { $(id).value = ""; });
-        $("soglasie").checked = false;
-      })
-      .catch(function (e) { $("err").textContent = e.message; $("err").hidden = false; })
-      .then(function () { btn.disabled = false; btn.textContent = "Передать клиента"; });
+  $("#add-partner-btn").onclick = async () => {
+    const f = $("#add-partner"), err = f.querySelector(".err");
+    err.textContent = "";
+    const r = await call({
+      action: "admin_partner", a: ADMIN,
+      imya: f.imya.value.trim(), kompaniya: f.kompaniya.value.trim(), tip: f.tip.value,
+      vedet: f.vedet.value, telefon: f.telefon.value.trim(), test: f.test.checked,
+    });
+    if (r.error) { err.textContent = r.error; return; }
+    loadAdmin();
   };
 
-  var NAZV = { "КС": "Ремонт", "ТС": "Тихие стены" };
-  function plashka(kto, etap) {
-    if (!etap) return "";
-    var cls = /Договор/.test(etap) ? " good" : /Не сложилось|Отложил|Думает/.test(etap) ? " bad" : "";
-    return '<span class="etap' + cls + '">' + kto + ": " + etap + "</span>";
-  }
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  app.querySelectorAll(".save-pr").forEach((btn) => {
+    btn.onclick = async () => {
+      const box = btn.closest(".rowform"), err = box.querySelector(".err");
+      err.textContent = "";
+      const r = await call({
+        action: "admin_peredacha", a: ADMIN, id: Number(box.dataset.id),
+        summa_ks: box.summa_ks.value, summa_ts: box.summa_ts.value,
+        avans_ks: box.avans_ks.checked, avans_ts: box.avans_ts.checked,
+        vyplacheno: box.vyplacheno.value, kommentariy: box.kommentariy.value,
+      });
+      err.style.color = r.error ? "" : "var(--green)";
+      err.textContent = r.error || "Сохранено ✓";
+      setTimeout(() => { err.style.color = ""; if (!r.error) loadAdmin(); }, 800);
+    };
+  });
+}
 
-  function zagruzit() {
-    $("klienty").innerHTML = '<div class="hint" style="margin:0">Загружаю…</div>';
-    zapros({ action: "moi" }).then(function (d) {
-      var nach = 0, vypl = 0, posl = null;
-      $("klienty").innerHTML = d.klienty.length ? d.klienty.map(function (k) {
-        nach += k.nachisleno; vypl += k.vyplacheno;
-        if (k.obnovleno && (!posl || k.obnovleno > posl)) posl = k.obnovleno;
-        return '<div class="kl"><div class="top"><span class="name">' + esc(k.imya) + '</span><span class="date">' +
-          new Date(k.data).toLocaleDateString("ru-RU") + "</span></div>" +
-          (k.menedzher ? '<div class="date">Менеджер: ' + esc(k.menedzher) + "</div>" : "") +
-          plashka(NAZV["КС"], k.etap_ks) + plashka(NAZV["ТС"], k.etap_ts) +
-          '<div class="money">Начислено <b>' + rub(k.nachisleno) + "</b> · выплачено <b>" + rub(k.vyplacheno) + "</b></div></div>";
-      }).join("") : '<div class="hint" style="margin:0">Пока нет переданных клиентов. Первый — во вкладке «Передать клиента».</div>';
-      $("sKl").textContent = d.klienty.length; $("sNach").textContent = rub(nach); $("sVypl").textContent = rub(vypl);
-      $("upd").textContent = posl ? "Этапы обновляются раз в час. Последнее обновление: " +
-        new Date(posl).toLocaleString("ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "Этапы обновляются раз в час.";
-    }).catch(function (e) { $("klienty").innerHTML = '<p class="err" style="margin:0">' + esc(e.message) + "</p>"; });
-  }
-})();
+/* ---------- Старт ---------- */
+if (ADMIN) loadAdmin();
+else if (TOKEN) loadPartner();
+else renderFatal("Откройте личную ссылку, которую мы вам присылали.");
 </script>
 </body>
 </html>
