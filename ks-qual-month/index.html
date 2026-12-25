@@ -1,0 +1,124 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Квалифицированные сделки</title><style>body{margin:0;color-scheme:light}#ks17{padding:12px!important}div.viz-dotted-background{padding:0!important}</style><div class="viz-dotted-background" style="padding:10px">
+<section id="ks17" aria-label="Квалификация сделок">
+<style>
+#ks17{--ink:light-dark(#203548,#e6eff8);--dim:light-dark(#586e82,#afc0d0);--line:light-dark(#dfe7ef,#384858);--paper:light-dark(#fff,#192330);--wash:light-dark(#f3f7fb,#233142);--blue:light-dark(#126cbb,#79bdff);--sea:light-dark(#008279,#52d6c2);font:14px/1.4 Arial,sans-serif;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px;font-variant-numeric:tabular-nums}
+#ks17 *{box-sizing:border-box}
+#ks17 :is(button,select,input){font:inherit;color:inherit;min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:7px 9px;max-width:100%}
+#ks17 :is(button,summary,select){cursor:pointer}
+#ks17 button:hover,#ks17 button[aria-pressed=true]{background:var(--wash);box-shadow:inset 0 0 0 1px currentColor}
+#ks17 h2{font:bold 18px/1.3 Arial;margin:0 0 4px}
+#ks17 small{display:block;font-size:12px;color:var(--dim)}
+#ks17 .flex{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#ks17 .totals{display:grid;grid-template-columns:1fr 1fr 1.3fr;margin:16px 0 19px;gap:6px}
+#ks17 .totals button{text-align:left;font-size:13px;padding:10px;background:var(--wash);border:0}
+#ks17 strong{display:block;font-size:28px;line-height:1.2}
+#ks17 .totals button:first-child{color:var(--blue)}
+#ks17 #pipes{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:10px 0 14px}
+#ks17 article{--tone:var(--blue)}
+#ks17 article+article{--tone:var(--sea)}
+#ks17 article button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:6px;border:0;padding:6px;font-size:13px;text-align:left}
+#ks17 article button:first-child{font-weight:bold;color:var(--tone);background:color-mix(in srgb,var(--tone) 9%,var(--paper));margin-bottom:5px;font-size:14px}
+#ks17 article i{width:28%;height:6px;background:var(--wash);margin-left:auto;border-radius:5px;flex:none}
+#ks17 article em{display:block;background:var(--tone);height:100%;border-radius:5px}
+#ks17 article b{min-width:19px;text-align:right}
+#ks17 details{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+#ks17 summary{font-weight:bold}
+#ks17 a{color:var(--blue);text-decoration:none}
+#ks17 a:hover{text-decoration:underline}
+#ks17 .item{display:grid;grid-template-columns:1.25fr 1fr 1.15fr;gap:8px;border-top:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere;font-size:13px}
+#ks17 .item details{grid-column:1/-1;border:0;padding:0;margin:0;font-size:12px;color:var(--dim)}
+#ks17 .item summary{font-weight:400}
+#ks17 .filters{margin:12px 0;font-size:13px}
+#ks17 .filters input[type=search]{flex:1 1 160px}
+#ks17 .filters select{flex:1 1 120px}
+#ks17 .note{color:light-dark(#93500c,#ffc37c);font-size:12px}
+@media(max-width:610px){#ks17{padding:10px}#ks17 #pipes{grid-template-columns:1fr;gap:10px}#ks17 .totals button{padding:6px;font-size:12px;overflow-wrap:anywhere}#ks17 .item{grid-template-columns:1fr 1fr}#ks17 .item>div:first-child{grid-column:1/-1}}
+</style>
+<h2>Квалифицированные сделки</h2>
+<small id="stamp" role="status">Проверяю историю сделок…</small><div id="body" hidden>
+<div class="totals" id="bases"></div>
+<b>Где сейчас находятся сделки</b>
+<div id="pipes"></div>
+<div id="missing" class="note"></div>
+<details open id="deals"><summary id="num" aria-live="polite"></summary>
+<div class="flex filters"><input id="find" type="search" aria-label="Клиент или ID" placeholder="Клиент или ID">
+<select id="flag" aria-label="Дополнительный фильтр"><option value="">Все сделки</option><option value="d">Созданы ранее</option><option value="r">Тег удалён — проверить</option><option value="w">Проверить причину возврата</option></select>
+<button id="clear">Сбросить</button></div>
+<div id="items"></div>
+<div class="flex" style="justify-content:space-between"><button id="prev">← Назад</button><small id="page"></small><button id="next">Далее →</button></div>
+</details>
+</div><script>
+(()=>{
+const root=document.getElementById('ks17'),el=id=>root.querySelector('#'+id)
+let data=[],from=0
+const add=(p,t,v)=>{let a=document.createElement(t);a.textContent=v??'';p.append(a);return a}
+const date=t=>t?new Date(t*1000).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'—'
+let basis='',pipe='',stage='',page=0
+function show(){
+ for(const id of ['bases','pipes','items'])el(id).replaceChildren()
+ for(const b of ['','По тегу','Отложенный спрос']){
+ let a=add(el('bases'),'button');add(a,'strong',data.filter(x=>!b||x.b===b).length);add(a,'span',b||'Всего за месяц')
+ a.setAttribute('aria-pressed',b===basis);a.onclick=()=>{basis=basis===b?'':b;update()}
+ }
+ for(const p of ['Основная воронка','Отложенный спрос']){
+ const box=add(el('pipes'),'article'),rows=data.filter(x=>x.p===p),stages=[...new Set(rows.map(x=>x.s))],count=s=>rows.filter(x=>!s||x.s===s).length
+ stages.sort((a,b)=>count(b)-count(a))
+ for(const s of ['',...stages]){
+ let a=add(box,'button',s||p)
+ if(s)add(add(a,'i'),'em').style.width=count(s)/count(stages[0])*100+'%'
+ add(a,'b',count(s));a.setAttribute('aria-pressed',pipe===p&&stage===s)
+ a.onclick=()=>{let off=pipe===p&&stage===s;pipe=off?'':p;stage=off?'':s;update()}
+ }}
+ const q=el('find').value.trim().toLowerCase().replace(/^№/,'')
+ const f=el('flag').value
+ const rows=data.filter(x=>(!basis||basis===x.b)&&(!pipe||pipe===x.p)&&(!stage||stage===x.s)&&(!f||(f==='d'?x.d<from:x[f]))&&[x.id,x.n,x.c||''].join(' ').toLowerCase().includes(q))
+ const last=Math.max(0,Math.ceil(rows.length/4)-1)
+ page=Math.min(last,page)
+ el('num').textContent=['Сделки · '+rows.length+' из '+data.length,basis&&'Основание — '+basis,stage||pipe].filter(Boolean).join(' / ')
+ if(!rows.length)add(el('items'),'small','По этим условиям сделок нет')
+ for(const x of rows.slice(page*4,page*4+4)){
+ let line=add(el('items'),'div');line.className='item'
+ let c=add(line,'div'),a=add(c,'a',(x.c||x.n)+' ↗');a.href='https://macridin.amocrm.ru/leads/detail/'+x.id;a.target='_blank';a.rel='noopener noreferrer'
+ add(c,'small','№'+x.id+(x.c&&x.n!==x.c?' · '+x.n:''))
+ let b=add(line,'div',date(x.t));add(b,'small',x.b)
+ let s=add(line,'div',x.s);add(s,'small',x.p)
+ if(x.w)add(s,'div','Проверить причину возврата').className='note'
+ if(x.r)add(s,'div','Тег удалён — проверить · '+date(x.r)).className='note'
+ let d=add(line,'details');add(d,'summary','Даты событий');add(d,'div','Создание — '+date(x.d)+' · Тег — '+date(x.g)+' · Вход в отложенный спрос — '+date(x.m))
+ }
+ el('page').textContent=rows.length?(page+1)+' / '+(last+1):''
+ el('prev').disabled=!page;el('next').disabled=page===last
+}
+function update(reset=true){if(reset)page=0;el('deals').open=true;show()}
+el('find').oninput=()=>update();el('flag').onchange=()=>update()
+el('clear').onclick=()=>{basis=pipe=stage=el('find').value=el('flag').value='';update()}
+el('prev').onclick=()=>{page--;update(false)};el('next').onclick=()=>{page++;update(false)}
+
+const month=()=>{const d=new Date(Date.now()+10800000);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1)/1000-10800}
+let busy=false
+async function refresh(){
+ if(from!==month()){data=[];el('body').hidden=true;el('items').replaceChildren();el('bases').replaceChildren();el('pipes').replaceChildren();el('stamp').textContent='Проверяю историю сделок…'}
+ if(busy)return
+ busy=true
+ try{
+ const key=new URLSearchParams(location.hash.slice(1)).get('k')
+ if(!key)throw Error()
+ const res=await fetch('https://dfcylgccovrzrlgfpfpw.supabase.co/functions/v1/ks-qual-month',{method:'POST',body:key,credentials:'omit',signal:AbortSignal.timeout(105000)})
+ if(!res.ok)throw Error()
+ const x=await res.json()
+ if(x.from!==month()||!Array.isArray(x.rows))throw Error()
+ from=x.from;data=x.rows
+ el('stamp').textContent=new Date(from*1000).toLocaleDateString('ru-RU',{month:'long',year:'numeric',timeZone:'Europe/Moscow'})+' · Обновлено '+date(x.now)+' МСК'+(x.missing.length?' · Предварительно':'')
+ el('missing').textContent=x.missing.length?'Вне подсчёта · Не проверено '+x.missing.length+' — №'+x.missing.join(', №'):''
+ show();el('body').hidden=false
+ }catch{el('stamp').textContent='Не удалось обновить данные. Повтор через минуту.';el('body').hidden=true;from=0}
+ finally{busy=false}
+}
+refresh()
+setInterval(()=>{if(!from||from!==month())refresh()},60000)
+setInterval(refresh,300000)
+function rollover(){let d=new Date(Date.now()+10800000);let ms=Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1)-d.getTime();setTimeout(()=>{if(month()!==from)refresh();rollover()},Math.min(ms+10,86400000))}
+rollover()
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&month()!==from)refresh()})
+})()
+</script></section></div></html>
