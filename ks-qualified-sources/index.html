@@ -1,0 +1,108 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Источники квалифицированных сделок</title><style>body{margin:0;background:white}div.viz-dotted-background{padding:0!important}#ksSources{padding:13px!important}</style><div class="viz-dotted-background" style="padding:8px">
+<section id="ksSources" aria-label="Источники квалифицированных сделок">
+<style>
+#ksSources{--paper:light-dark(#fff,#182432);--ink:light-dark(#17324b,#e8f1fc);--mut:light-dark(#50677c,#b6c7d8);--line:light-dark(#dee7f0,#37495d);--soft:light-dark(#f1f6fb,#233449);--blue:light-dark(#1675c4,#70baff);--warn:light-dark(#985410,#ffc27d);background:var(--paper);color:var(--ink);font:14px/1.4 Arial,sans-serif;font-variant-numeric:tabular-nums;padding:17px;border:1px solid var(--line);border-radius:12px}
+#ksSources *{box-sizing:border-box}
+#ksSources h2{font:bold 18px/1.3 Arial;margin:0 0 4px}
+#ksSources small{color:var(--mut);font-size:12px}
+#ksSources button{background:none;border:0;font:inherit;color:inherit;cursor:pointer;text-align:left;padding:0}
+#ksSources .stats{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:4px;margin:15px 0 12px;padding:12px 0;background:var(--soft);border-radius:9px}
+#ksSources .stats button{padding:0 12px}
+#ksSources .stats button+button{border-left:1px solid var(--line)}
+#ksSources strong{display:block;font-size:25px}
+#ksSources button[aria-pressed=true] strong{color:var(--blue);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+#ksSources .line{display:grid;grid-template-columns:minmax(142px,32%) 1fr 50px 58px;align-items:center;gap:8px;width:100%;padding:7px 6px;border-radius:5px}
+#ksSources .line b,#ksSources .line span:last-child{text-align:right}
+#ksSources .line i{height:9px;border-radius:4px;background:var(--soft)}
+#ksSources .line em{display:block;border-radius:4px;background:var(--blue);height:100%}
+#ksSources button.line:hover,#ksSources button.line[aria-pressed=true]{background:var(--soft)}
+#ksSources button.line[aria-pressed=true] span:first-child{font-weight:bold}
+#ksSources .line.unknown{color:var(--warn)}
+#ksSources .unknown em{background:var(--warn)}
+#ksSources .detail{border-top:1px solid var(--line);margin-top:10px;padding:12px 5px 0}
+#ksSources .pair{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+#ksSources a,#ksSources .pair button{color:var(--blue);text-decoration:none}
+#ksSources a:hover,#ksSources .pair button:hover{text-decoration:underline}
+#ksSources summary{cursor:pointer;margin:10px 0;font-weight:bold}
+#ksSources .record{display:grid;grid-template-columns:42px 1.4fr 1fr;gap:8px;border-top:1px solid var(--line);padding:8px 0;font-size:13px;overflow-wrap:anywhere}
+#ksSources .record small{display:block}
+#ksSources footer{border-top:1px solid var(--line);padding-top:8px;margin-top:12px}
+@media(max-width:510px){#ksSources{padding:10px;font-size:13px}#ksSources .line{grid-template-columns:40% 1fr 34px 44px;gap:5px;padding:7px 0}#ksSources .stats button{padding:0 5px}#ksSources .stats{grid-template-columns:1fr 1fr 1fr}#ksSources small{font-size:11px}}
+</style>
+<h2>Источники квалифицированных сделок</h2>
+<small id="stamp">Проверяю историю сделок…</small><div id="results" hidden>
+<div class="stats"></div>
+<small class="line"><span>Источник обращения</span><span></span><b>Кол-во</b><span>Доля</span></small>
+<div id="chart"></div>
+<div class="detail">
+<div class="pair"><b id="title" aria-live="polite"></b><button id="reset">Все источники</button></div>
+<small id="utm"></small>
+<details><summary id="open"></summary><div id="records"></div></details>
+</div>
+<footer hidden><small id="missing"></small></footer></div>
+<script>
+(()=>{
+const root=document.getElementById('ksSources'),get=s=>root.querySelector(s)
+let data=[]
+const names=['Все сделки','Созданы в этом месяце','Созданы ранее']
+let mode=0,source='Сайт'
+const add=(parent,tag,value='')=>{const n=document.createElement(tag);n.textContent=value;parent.append(n);return n}
+const subset=i=>data.filter(x=>i===0||x[5]===(i===2))
+function draw(){
+const rows=subset(mode),chart=get('#chart'),stats=get('.stats'),records=get('#records')
+for(const el of [chart,stats,records])el.replaceChildren()
+const groups=[...new Set(rows.map(x=>x[2]))].map(s=>[s,rows.filter(x=>x[2]===s).length]).sort((a,b)=>b[1]-a[1]||Number(a[0]==='Не указан')-Number(b[0]==='Не указан')||a[0].localeCompare(b[0],'ru'))
+if(!groups.some(g=>g[0]===source))source=''
+names.forEach((name,i)=>{
+const b=add(stats,'button');add(b,'strong',subset(i).length);add(b,'small',name);b.setAttribute('aria-pressed',String(mode===i))
+b.onclick=()=>{mode=i;source='';change()}
+})
+for(const [name,n] of groups){
+const b=add(chart,'button');b.className='line'+(name==='Не указан'?' unknown':'');b.setAttribute('aria-pressed',String(name===source))
+add(b,'span',name);add(add(b,'i'),'em').style.width=(100*n/groups[0][1])+'%';add(b,'b',n);add(b,'span',(100*n/rows.length).toFixed(1).replace('.',',')+'%')
+b.onclick=()=>{source=source===name?'':name;change()}
+}
+const selected=rows.filter(x=>!source||source===x[2])
+get('#title').textContent=(source||'Все источники')+' · '+selected.length+' из '+rows.length
+get('#reset').hidden=!source
+const tags=[...new Set(selected.map(x=>x[4]))].sort((a,b)=>Number(!a)-Number(!b))
+get('#utm').textContent=tags.map(s=>(s||'Без UTM')+' — '+selected.filter(x=>x[4]===s).length).join('  ·  ')
+get('#open').textContent='Список сделок ('+selected.length+')'
+for(const [id,name,src,day,utm,old,basis] of selected){
+const row=add(records,'div');row.className='record';add(row,'span',day)
+const cell=add(row,'div'),a=add(cell,'a',name+' ↗');a.href='https://macridin.amocrm.ru/leads/detail/'+id;a.target='_blank';a.rel='noopener noreferrer'
+add(cell,'small','№'+id+' · '+basis);add(add(row,'div',src),'small',utm||'Без UTM')
+}}
+function change(){draw()}
+get('#reset').onclick=()=>{source='';change()}
+const month=()=>{const d=new Date(Date.now()+10800000);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1)/1000-10800}
+let busy=false,from=0
+function clearData(){data=[];get('#results').hidden=true;get('#records').replaceChildren();get('#stamp').textContent='Проверяю историю сделок…';from=0}
+async function refresh(){
+ if(from!==month())clearData()
+ if(busy)return
+ busy=true
+ try{
+ const token=new URLSearchParams(location.hash.slice(1)).get('k')
+ if(!token)throw Error()
+ const res=await fetch('https://dfcylgccovrzrlgfpfpw.supabase.co/functions/v1/ks-qualified-sources',{method:'POST',body:token,credentials:'omit',signal:AbortSignal.timeout(120000)})
+ if(!res.ok)throw Error()
+ const x=await res.json()
+ if(x.from!==month()||!Array.isArray(x.rows)||!Array.isArray(x.missing))throw Error()
+ data=x.rows;from=x.from
+ get('footer').hidden=!x.missing.length
+ get('#missing').textContent='Вне подсчёта · Не проверено '+x.missing.length+' — №'+x.missing.join(', №')
+ get('#stamp').textContent='С 1-го числа · Обновлено '+new Date(x.now*1000).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})+' МСК'
+ if(x.missing.length)get('#stamp').textContent+=' · Предварительно'
+ draw();get('#results').hidden=false
+ }catch{clearData();get('#stamp').textContent='Не удалось обновить данные. Повтор через минуту.'}
+ finally{busy=false}
+}
+refresh()
+setInterval(()=>{if(!from||from!==month())refresh()},60000)
+setInterval(refresh,300000)
+function rollover(){let d=new Date(Date.now()+10800000);let ms=Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1)-d.getTime();setTimeout(()=>{if(month()!==from)refresh();rollover()},Math.min(ms+10,86400000))}
+rollover()
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&month()!==from)refresh()})
+})()
+</script></section></div></html>
