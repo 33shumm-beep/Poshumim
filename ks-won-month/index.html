@@ -1,0 +1,84 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Успешные сделки</title><style>body{margin:0;background:white}div.viz-dotted-background{padding:0!important}#kswon{padding:13px!important}</style><div class="viz-dotted-background" style="padding:8px">
+<section id="kswon" aria-label="Успешные сделки">
+<style>
+#kswon{--bg:light-dark(#fff,#172431);--ink:light-dark(#19324a,#eef6ff);--sub:light-dark(#526a80,#b1c5d7);--rule:light-dark(#e1eaf1,#334555);--blue:light-dark(#1168b3,#8bc9ff);--green:light-dark(#087458,#69e1c2);--tint:light-dark(#eff9f6,#193934);background:var(--bg);color:var(--ink);font:14px/1.4 Arial,sans-serif;font-variant-numeric:tabular-nums;padding:18px;border:1px solid var(--rule);border-radius:12px}
+#kswon *{box-sizing:border-box}
+#kswon h2{font:bold 19px/1.3 Arial;margin:0 0 4px}
+#kswon small{display:block;color:var(--sub);font-size:12px}
+#kswon .sum{margin:15px 0 8px;display:grid;grid-template-columns:32% 1fr;background:var(--tint);border-radius:9px;padding:14px 0}
+#kswon .sum div{padding:0 16px}
+#kswon .sum div+div{border-left:1px solid color-mix(in srgb,var(--green) 24%,transparent)}
+#kswon strong{display:block;font-size:clamp(21px,4.6vw,32px);letter-spacing:-.6px;color:var(--green);line-height:1.25;margin-top:3px;white-space:nowrap}
+#kswon .row{display:grid;grid-template-columns:1fr 4fr 1.65fr;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--rule)}
+#kswon .row:last-child{border:0}
+#kswon .row>:last-child{text-align:right;white-space:nowrap}
+#kswon a{color:var(--blue);text-decoration:none;font-weight:600;overflow-wrap:anywhere}
+#kswon a:hover{text-decoration:underline}
+#kswon a small{font-weight:400;margin-top:2px}
+#kswon button{background:none;border:0;color:var(--sub);font:inherit;font-size:12px;padding:4px 0;text-align:left;cursor:pointer}
+#kswon button[aria-pressed=true]{color:var(--blue);font-weight:bold}
+#kswon footer{margin-top:8px;border-top:1px solid var(--rule);padding-top:10px}
+@media(max-width:490px){#kswon{padding:10px;font-size:13px}#kswon .sum{grid-template-columns:28% 1fr}#kswon .sum div{padding:0 7px}#kswon .row{grid-template-columns:43px 1fr auto;gap:6px}#kswon strong{font-size:clamp(17px,5.8vw,24px)}}
+</style>
+<h2>Успешные сделки</h2>
+<small>Основная воронка · Договор подписан</small>
+<div id="results" hidden><div class="sum"><div><small>Сделок</small><strong id="count"></strong></div><div><small>Общая сумма сделок</small><strong id="total"></strong></div></div>
+<div class="row"><button data-key="t">Дата</button><small>Сделка и клиент</small><button data-key="p">Сумма</button></div>
+<div id="won-list" aria-live="polite"></div>
+</div><footer><small id="stamp">Загружаю сделки…</small></footer>
+<script>
+(()=>{
+const root=document.getElementById('kswon')
+let rows=[]
+const list=root.querySelector('[aria-live]'),buttons=root.querySelectorAll('button')
+const rub=n=>n.toLocaleString('ru-RU')+' ₽'
+let key='t',dir=-1
+function add(parent,tag,value){const el=document.createElement(tag);el.textContent=value;parent.append(el);return el}
+function draw(){
+list.replaceChildren()
+for(const b of buttons){
+const active=b.dataset.key===key
+b.setAttribute('aria-pressed',String(active))
+b.textContent=(b.dataset.key==='t'?'Дата':'Сумма')+(active?(dir===1?' ↑':' ↓'):' ↕')
+}
+for(const x of [...rows].sort((a,b)=>dir*(a[key]-b[key]))){
+const line=add(list,'div','');line.className='row'
+add(line,'span',new Date(x.t*1000).toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',timeZone:'Europe/Moscow'}))
+const link=add(line,'a',x.n+' ↗');link.href='https://macridin.amocrm.ru/leads/detail/'+x.id;link.target='_blank';link.rel='noopener noreferrer'
+add(link,'small',(x.c?x.c+' · ':'')+'№'+x.id)
+add(line,'b',rub(x.p))
+}}
+for(const b of buttons)b.onclick=()=>{dir=key===b.dataset.key?-dir:-1;key=b.dataset.key;draw()}
+const el=s=>root.querySelector(s)
+const month=()=>{const d=new Date(Date.now()+10800000);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1)/1000-10800}
+let busy=false,from=0
+function clearData(){rows=[];list.replaceChildren();el('#results').hidden=true;el('#count').textContent=el('#total').textContent='';el('h2').textContent='Успешные сделки';el('#stamp').textContent='Загружаю сделки…';from=0}
+async function refresh(){
+ if(from!==month())clearData()
+ if(busy)return
+ busy=true
+ try{
+ const token=new URLSearchParams(location.hash.slice(1)).get('k')
+ if(!token)throw Error()
+ const res=await fetch('https://dfcylgccovrzrlgfpfpw.supabase.co/functions/v1/ks-won-month',{method:'POST',body:token,credentials:'omit',signal:AbortSignal.timeout(60000)})
+ if(!res.ok)throw Error()
+ const x=await res.json()
+ if(x.from!==month()||!Array.isArray(x.rows)||x.rows.some(r=>!Number.isFinite(r.p)||r.t<x.from||r.t>x.now))throw Error()
+ rows=x.rows;from=x.from
+ const label=new Date(from*1000).toLocaleDateString('ru-RU',{month:'long',year:'numeric',timeZone:'Europe/Moscow'})
+ el('h2').textContent='Успешные сделки · '+label[0].toUpperCase()+label.slice(1)
+ el('#count').textContent=rows.length
+ el('#total').textContent=rub(rows.reduce((s,x)=>s+x.p,0))
+ el('#stamp').textContent='С 1-го числа · Обновлено '+new Date(x.now*1000).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})+' МСК'
+ draw();el('#results').hidden=false
+ }catch{clearData();el('#stamp').textContent='Не удалось обновить данные. Повтор через минуту.'}
+ finally{busy=false}
+}
+refresh()
+setInterval(()=>{if(!from||from!==month())refresh()},60000)
+setInterval(refresh,300000)
+function rollover(){let d=new Date(Date.now()+10800000);let ms=Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1)-d.getTime();setTimeout(()=>{if(month()!==from)refresh();rollover()},Math.min(ms+10,86400000))}
+rollover()
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&month()!==from)refresh()})
+})()
+</script></section></div></html>

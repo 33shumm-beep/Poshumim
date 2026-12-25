@@ -68,6 +68,9 @@ def main() -> None:
     (DIST / "ks-qual-month").mkdir(exist_ok=True)
     shutil.copy(ROOT / "ks-qual-month" / "index.html", DIST / "ks-qual-month" / "index.html")
 
+    (DIST / "ks-won-month").mkdir(exist_ok=True)
+    shutil.copy(ROOT / "ks-won-month" / "index.html", DIST / "ks-won-month" / "index.html")
+
     # Партнёрская программа: страница партнёра, «Мои клиенты» и админка (токен или ключ после #).
     shutil.copytree(ROOT / "partner", DIST / "partner", dirs_exist_ok=True)
 
